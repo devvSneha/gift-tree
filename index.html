@@ -57,7 +57,7 @@ dialog p{margin:0 0 14px}
 label{display:block;font-weight:700;margin-bottom:11px}
 input,textarea{display:block;width:100%;margin-top:3px;font:400 18px/1.4 Kalam,cursive;padding:8px 12px;border:2px solid #b9d0b4;border-radius:10px;background:#fff}
 .page{min-height:min(46dvh,400px);padding:6px 16px 0 44px;font-size:21px;line-height:36px;border:0;border-radius:4px;box-shadow:0 1px 5px #0e352430;background:linear-gradient(90deg,transparent 32px,#e9a3a8 32px 33px,transparent 33px),repeating-linear-gradient(#fff 0 35px,#cfe0ee 35px 36px) 0 6px;background-attachment:local}
-label.fl{margin:0 0 4px;font-size:15px}.page.line{min-height:0;height:44px;margin:2px 0 12px;resize:none;overflow:hidden}
+label.fl{margin:0 0 4px;font-size:15px}label.fl.nr{position:relative;margin:0}.fl.nr .no{position:absolute;z-index:1;left:0;top:8px;width:32px;text-align:center;font:400 19px/36px Kalam,cursive;color:var(--red);pointer-events:none}.page.line{min-height:0;height:44px;margin:2px 0 12px;resize:none;overflow:hidden}
 .lead{font:400 21px/1.3 Kalam,cursive;margin:0 0 6px}
 dialog.wide{width:min(640px,calc(100vw - 20px))}
 .names{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -178,7 +178,7 @@ function show(i){
   const ok=()=>hang.disabled=q.k==='page'?(q.f?!cur?.some(x=>words(x)):!words(cur||'')):q.k==='team'?!cur?.length:!full(cur);
   const set=x=>{cur=x;S.d[i]=x;save();ok()};
   if(q.k==='page'){const hint=q.h?[el('p',{textContent:q.h})]:[];
-    if(q.f){cur=Array.isArray(cur)?cur:q.f.map(()=>'');body=[...hint,...q.f.map((l,j)=>el('label',{className:'fl',textContent:l.endsWith('.')?l.slice(0,-1)+'.':l},el('textarea',{className:'page line',rows:1,maxLength:700,value:cur[j]||'',oninput:e=>{fit(e.target);const c=[...cur];c[j]=e.target.value;set(c)}})))]}
+    if(q.f){cur=Array.isArray(cur)?cur:q.f.map(()=>'');body=[...hint,...q.f.map((l,j)=>el('label',{className:l.endsWith('.')?'fl nr':'fl'},l.endsWith('.')?el('span',{className:'no',textContent:l}):l,el('textarea',{className:'page line',rows:1,maxLength:700,value:cur[j]||'',oninput:e=>{fit(e.target);const c=[...cur];c[j]=e.target.value;set(c)}})))]}
     else body=[...hint,...(q.lead?[el('p',{className:'lead',textContent:q.lead})]:[]),el('textarea',{className:'page',maxLength:2000,value:cur??'',ariaLabel:q.q,oninput:e=>set(e.target.value)})]}
   else if(q.k==='team'){const box=el('div',{className:'names'});q.o.forEach((o,j)=>box.append(el('button',{className:'nm',textContent:o,ariaPressed:String(!!cur?.includes(j)),onclick:e=>{const on=cur?.includes(j);set(on?cur.filter(x=>x!==j):[...(cur||[]),j]);e.currentTarget.ariaPressed=String(!on)}})));body=[el('p',{textContent:q.h}),box]}
   else{const mood=q.k==='mood',box=el('div',{className:mood?'opts':'nums'}),say=el('p',{className:'ans',role:'status',hidden:true});
