@@ -71,6 +71,8 @@ dialog.wide{width:min(640px,calc(100vw - 20px))}
 #read{width:min(680px,calc(100vw - 28px));margin:18px auto 34px;padding:24px 24px 6px;background:var(--paper);border-radius:14px;box-shadow:0 18px 50px #03150c50}
 .qa h3{margin:0 0 4px;font:700 15px/1.3 Figtree,system-ui,sans-serif;color:var(--deep)}.qa p{margin:0 0 18px;font:400 20px/1.4 Kalam,cursive;white-space:pre-wrap;overflow-wrap:anywhere}
 .bye .g,.bye .foot{display:none}.bye main{justify-content:flex-start}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.askbar{background:#e4f1de;border-radius:12px;padding:14px 16px 16px;margin:0 0 20px;text-align:center}.askbar p{margin:0 0 4px;font:400 23px/1.2 "Young Serif",Georgia,serif}.askbar .note2{display:block;margin:0 0 12px}.askbar .big{font-size:44px;line-height:1.1}
 dialog>.big{font-size:52px;line-height:1.1;text-align:center;margin-bottom:6px}
 .thanks{text-align:center;padding:6px 4px 14px}.thanks .big{font-size:64px;line-height:1.1}.thanks h2{font-size:32px}
 textarea{resize:vertical;min-height:92px;margin-bottom:14px}
@@ -213,7 +215,8 @@ const HERE=()=>onClaude?PAGE:location.origin+location.pathname;
 // the answers travel inside the link itself (#answers.<base64url JSON>), so no server is needed
 const enc=o=>{let t='';new TextEncoder().encode(JSON.stringify(o)).forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-const answersLink=()=>`${HERE()}#answers.${enc({v:VER,n:S.me,t:S.them,a:S.a})}`;
+// ask = the link also asks the reader to answer the same questions
+const answersLink=ask=>`${HERE()}#answers.${enc({v:VER,n:S.me,t:S.them,a:S.a,...(ask?{q:1}:{})})}`;
 function copyBtn(label,get,after){
   const b=el('button',{className:'btn',textContent:label}),slot=el('div');
   b.onclick=async()=>{const t=get();if(!t)return;try{await navigator.clipboard.writeText(t);b.textContent='Copied! Paste it in the chat 💌';setTimeout(()=>b.textContent=label,3000)}catch{const x=el('textarea',{value:t,readOnly:true,ariaLabel:'Text to copy'});slot.replaceChildren(el('p',{className:'note2',textContent:'Copy this yourself:'}),x);x.select()}};
@@ -222,9 +225,9 @@ function submit(){
   const to=S.them,link=answersLink(),h2=el('h2',{textContent:'✅ Your answers link is copied'}),[b,sl]=copyBtn('Copy again',()=>link);b.className='link';
   const row=el('div',{className:'row'},b);
   if(!onClaude)row.prepend(el('a',{className:'btn slack',href:'slack://open',textContent:'Open Slack'}));
-  const [ask,asl]=copyBtn(`Ask ${to} the same questions 😄`,()=>`Your turn now, ${to}! 🎁 I answered all ${Q.length} questions on the Christmas tree, now I want your answers too: ${HERE()}#${askHash(to,S.me)}`);
+  const [ask,asl]=copyBtn(`Ask ${to} the same questions 😄`,()=>`Here are my answers, ${to}! 🎄 And now I want yours too, same ${Q.length} questions: ${answersLink(true)}`);
   sheet('Submit',h2,el('p',{textContent:`Now open Slack, go to your chat with ${to}, paste the link and send. Only the link shows in the chat, and ${to} opens it to see your answers. 💌`}),row,sl,
-    el('hr'),el('p',{textContent:`Want ${to} to answer the same ${Q.length} questions? Copy this link and send it to ${to} too.`}),ask,asl);
+    el('hr'),el('p',{textContent:`Want ${to} to answer the same ${Q.length} questions too? Send this link instead. It shows ${to} your answers first, then asks ${to} to answer.`}),ask,asl);
   party();
   navigator.clipboard.writeText(link).catch(()=>{h2.textContent='Copy your answers link';b.textContent='Copy';b.click()})}
 
@@ -235,8 +238,11 @@ function read(t){
   const box=el('section',{id:'read'});
   if(!d){$('ttl').textContent='This link is broken 😕';$('sub').textContent='Part of it is probably missing. Ask for the full link again.'}
   else{$('ttl').textContent=`🎄 ${d.n||'Someone'}'s answers`;$('sub').textContent=`${d.n||'Someone'} opened every gift on the Christmas tree. Here is what was inside.`;
+    const n=d.n||'Someone',back=d.q?el('a',{className:'btn',href:'#'+askHash(d.t,d.n),textContent:'Answer them now 🎄'}):null;
+    if(d.q)box.append(el('div',{className:'askbar'},el('div',{className:'big',textContent:'🎁'}),el('p',{textContent:`${n} has also asked you to answer the same ${Q.length} questions!`}),el('span',{className:'note2',textContent:'Read the answers below first, then open your own tree.'}),el('div',{},back)));
     if(d.v!==VER)box.append(el('p',{className:'note2',textContent:'This link was made with an older version of the tree, so some answers may not match the questions.'}));
     Q.forEach((q,i)=>box.append(el('div',{className:'qa'},el('h3',{textContent:`${q.e} ${i+1}. ${q.l}`}),el('p',{textContent:plain(i,d.a)}))))}
+    if(d?.q)box.append(el('div',{className:'askbar'},el('p',{textContent:`Your turn now! ${d.n||'Someone'} is waiting for your answers. 💌`}),el('a',{className:'btn',href:'#'+askHash(d.t,d.n),textContent:'Answer the same questions 🎄'})));
   $('ttl').parentNode.after(box);key='answers';scrollTo(0,0)}
 
 /* the name comes first: nothing on the tree opens until the person says who they are */
