@@ -47,6 +47,7 @@ header p{margin:8px auto 0;max-width:60ch;text-wrap:balance}
 .btn{min-height:48px;border:0;border-radius:10px;padding:10px 22px;background:var(--red);color:#fff;font-weight:700}
 .btn:hover{background:#a51523}.btn:disabled{background:#c9d3c5;color:#41584a;cursor:default}
 .slack{background:var(--deep);text-decoration:none;display:inline-flex;align-items:center}.slack:hover{background:#0e3524}
+a.link{color:inherit;display:inline-flex;align-items:center}
 .link{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:6px 4px}
 dialog{border:0;border-radius:14px;padding:62px 22px 18px;width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper) linear-gradient(90deg,transparent calc(50% - 13px),#f3c74b 0 calc(50% + 13px),transparent 0) top/100% 44px no-repeat;color:var(--ink);box-shadow:inset 0 44px 0 var(--red),0 18px 50px #03150c90}
 dialog::backdrop{background:#0b2e1f73}
@@ -57,7 +58,12 @@ dialog p{margin:0 0 14px}
 label{display:block;font-weight:700;margin-bottom:11px}
 input,textarea{display:block;width:100%;margin-top:3px;font:400 18px/1.4 Kalam,cursive;padding:8px 12px;border:2px solid #b9d0b4;border-radius:10px;background:#fff}
 .page{min-height:min(46dvh,400px);padding:6px 16px 0 44px;font-size:21px;line-height:36px;border:0;border-radius:4px;box-shadow:0 1px 5px #0e352430;background:linear-gradient(90deg,transparent 32px,#e9a3a8 32px 33px,transparent 33px),repeating-linear-gradient(#fff 0 35px,#cfe0ee 35px 36px) 0 6px;background-attachment:local}
-label.fl{margin:0 0 4px;font-size:15px}label.fl.nr{position:relative;margin:0}.fl.nr .no{position:absolute;z-index:1;left:0;top:8px;width:32px;text-align:center;font:400 19px/36px Kalam,cursive;color:var(--red);pointer-events:none}.page.line{min-height:0;height:44px;margin:2px 0 12px;resize:none;overflow:hidden}
+label.fl{margin:0 0 4px;font-size:15px}label.fl.nr{position:relative;margin:0}.fl.nr .no{position:absolute;z-index:1;left:0;top:8px;width:32px;text-align:center;font:400 19px/36px Kalam,cursive;color:var(--red);pointer-events:none}.fl.w .no{width:84px;font-size:17px}.page.line.wl{padding-left:96px;background:linear-gradient(90deg,transparent 84px,#e9a3a8 84px 85px,transparent 85px),repeating-linear-gradient(#fff 0 35px,#cfe0ee 35px 36px) 0 6px;background-attachment:local}
+.page.line.note{min-height:114px}
+.pad{display:block;width:100%;height:170px;background:#fff;border:2px dashed #b9d0b4;border-radius:10px;touch-action:none;cursor:crosshair}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 14px}.sw .link{margin-left:auto}
+.dot{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #b9d0b4;padding:0}.dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.drawn{display:block;max-width:100%;max-height:160px;margin:0 auto 10px;border-radius:8px;border:2px solid #b9d0b4}.page.line{min-height:0;height:44px;margin:2px 0 12px;resize:none;overflow:hidden}
 .lead{font:400 21px/1.3 Kalam,cursive;margin:0 0 6px}
 dialog.wide{width:min(640px,calc(100vw - 20px))}
 .names{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -120,7 +126,7 @@ const Q=[
  {e:'☕',k:'mood',l:'One small change at 5:55 pm',q:'It is 5:55 pm. Someone says "just one small change". You...',
   o:['Say "5 minutes only" and open the laptop again','Suddenly have no internet','First chai, then we talk','Say "tomorrow morning, promise"'],
   w:['You are the Hero of the team. Those 5 minutes ended at 9 pm, but it got done. 🦸','You are the Magician. Nobody has ever seen you vanish, only your green dot. 🎩','You are the Wise One. Half of all bugs get solved over chai anyway. 🫖','You are the Diplomat. Nobody asked which morning. 😎']},
- {e:'⏳',k:'page',l:'A note to myself for 31 December 2027',q:'Time capsule! Write a note to yourself, to open on 31 December 2027.',h:'What do you hope has changed by then? What should stay exactly the same?',lead:'Dear me of 31 December 2027,'},
+ {e:'⏳',k:'page',l:'A note to myself for 31 December 2027',q:'Time capsule! Write a note to yourself, to open on 31 December 2027.',h:'What do you hope has changed by then? Keep it short, and draw something too if you like.',lead:'Dear me of 31 December 2027,',draw:true},
  {e:'🧞',k:'mood',l:'One office wish for 2027',q:'A genie gives the office one wish for 2027. You wish for...',
   o:['A 4-day work week','No meetings on Mondays','Bugs that fix themselves','Free chai and samosa every evening'],
   w:['You are the Dreamer. From now on Friday is called "Saturday Eve". 🌴','You are the Guardian. Mondays finally belong to real work. 🛡️','You are the Optimist. The bugs heard you and they are laughing. 🐞','You are the Crowd Favourite. Your desk is now the busiest one in the office. 🥟']},
@@ -163,6 +169,19 @@ function draw(shut){
   $('ttl').textContent=all?`Ho ho ho${me}! All gifts are packed 🎅`:`Merry Christmas 🎄 and Happy New Year${me}! 🥳`;
   $('sub').textContent=all?`Now press Submit and they go to ${S.them}.`:`Take five minutes just for you. No tickets, no deadlines, only your year. ${S.them} hid ${Q.length} little surprises in this tree. Open a gift, answer it, close it, and press Submit at the end.`}
 
+/* a small drawing pad; the drawing is kept as a picture next to the answers */
+function pad(){
+  const c=el('canvas',{className:'pad',ariaLabel:'Drawing pad'}),x=c.getContext('2d');let col='#0e3524',on=false,last;
+  const blank=()=>{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)};
+  const dots=['#0e3524','#c4202f','#e8b52f','#14563a','#2a6fdb'].map(k=>{const b=el('button',{className:'dot',ariaLabel:'Pen colour',ariaPressed:String(k===col),onclick:()=>{col=k;dots.forEach(d=>d.ariaPressed=String(d===b))}});b.style.background=k;return b});
+  const size=()=>{const w=c.offsetWidth,h=c.offsetHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;x.scale(d,d);x.lineCap=x.lineJoin='round';x.lineWidth=3;blank();
+    if(S.draw){const im=new Image();im.onload=()=>x.drawImage(im,0,0,w,h);im.src=S.draw}};
+  c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);last=[e.offsetX,e.offsetY];x.fillStyle=col;x.beginPath();x.arc(e.offsetX,e.offsetY,1.5,0,7);x.fill()};
+  c.onpointermove=e=>{if(!on)return;x.strokeStyle=col;x.beginPath();x.moveTo(...last);x.lineTo(e.offsetX,e.offsetY);x.stroke();last=[e.offsetX,e.offsetY]};
+  c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;S.draw=c.toDataURL('image/png');save()};
+  const wipe=el('button',{className:'link',textContent:'Clear drawing',onclick:()=>{x.save();x.setTransform(1,0,0,1,0,0);blank();x.restore();S.draw=null;save()}});
+  return{node:el('div',{},el('p',{className:'note2',textContent:'🎨 Draw something too (optional)'}),c,el('div',{className:'sw'},...dots,wipe)),size}}
+
 /* the opened gift */
 const dlg=$('dlg');
 dlg.addEventListener('cancel',e=>{if(dlg.dataset.lock)e.preventDefault()});
@@ -173,13 +192,14 @@ const fit=t=>{t.style.height='44px';t.style.height=Math.max(44,t.scrollHeight)+'
 const sheet=(name,...k)=>{delete dlg.dataset.lock;dlg.setAttribute('aria-label',name);dlg.replaceChildren(...k,el('button',{id:'x',textContent:'×',ariaLabel:'Close',onclick:()=>dlg.close()}));if(!dlg.open){dlg.style.transformOrigin='';dlg.showModal()}dlg.scrollTop=0};
 function show(i){
   const q=Q[i],v=S.a[i];open=i;$('g'+i).classList.add('on');
-  let cur=S.d[i]??(Array.isArray(v)?[...v]:v),body;dlg.classList.toggle('wide',q.k==='page');
+  let p,cur=S.d[i]??(Array.isArray(v)?[...v]:v),body;dlg.classList.toggle('wide',q.k==='page');
   const hang=el('button',{className:'btn',textContent:'Put it in and close the gift 🎁'});
   const ok=()=>hang.disabled=q.k==='page'?(q.f?!cur?.some(x=>words(x)):!words(cur||'')):q.k==='team'?!cur?.length:!full(cur);
   const set=x=>{cur=x;S.d[i]=x;save();ok()};
   if(q.k==='page'){const hint=q.h?[el('p',{textContent:q.h})]:[];
-    if(q.f){cur=Array.isArray(cur)?cur:q.f.map(()=>'');body=[...hint,...q.f.map((l,j)=>el('label',{className:l.endsWith('.')?'fl nr':'fl'},l.endsWith('.')?el('span',{className:'no',textContent:l}):l,el('textarea',{className:'page line',rows:1,maxLength:700,value:cur[j]||'',oninput:e=>{fit(e.target);const c=[...cur];c[j]=e.target.value;set(c)}})))]}
-    else body=[...hint,...(q.lead?[el('p',{className:'lead',textContent:q.lead})]:[]),el('textarea',{className:'page',maxLength:2000,value:cur??'',ariaLabel:q.q,oninput:e=>set(e.target.value)})]}
+    if(q.f){cur=Array.isArray(cur)?cur:q.f.map(()=>'');body=[...hint,...q.f.map((l,j)=>el('label',{className:l.endsWith('.')?'fl nr':'fl nr w'},el('span',{className:'no',textContent:l}),el('textarea',{className:l.endsWith('.')?'page line':'page line wl',rows:1,maxLength:700,value:cur[j]||'',oninput:e=>{fit(e.target);const c=[...cur];c[j]=e.target.value;set(c)}})))]}
+    else if(q.lead){body=[...hint,el('p',{className:'lead',textContent:q.lead}),el('textarea',{className:'page line note',rows:3,maxLength:1000,value:cur??'',ariaLabel:q.q,oninput:e=>{fit(e.target);set(e.target.value)}})];if(q.draw){p=pad();body.push(p.node)}}
+    else body=[...hint,el('textarea',{className:'page',maxLength:2000,value:cur??'',ariaLabel:q.q,oninput:e=>set(e.target.value)})]}
   else if(q.k==='team'){const box=el('div',{className:'names'});q.o.forEach((o,j)=>box.append(el('button',{className:'nm',textContent:o,ariaPressed:String(!!cur?.includes(j)),onclick:e=>{const on=cur?.includes(j);set(on?cur.filter(x=>x!==j):[...(cur||[]),j]);e.currentTarget.ariaPressed=String(!on)}})));body=[el('p',{textContent:q.h}),box]}
   else{const mood=q.k==='mood',box=el('div',{className:mood?'opts':'nums'}),say=el('p',{className:'ans',role:'status',hidden:true});
     // a mood answer can be changed at any time; the lucky number is drawn once and stays
@@ -190,7 +210,7 @@ function show(i){
     if(calm)return end();const an=dlg.animate([{transform:'none'},{transform:'scale(.06)',opacity:.7}],{duration:380,easing:'ease-in'});an.onfinish=end};
   const row=el('div',{className:'row'},hang);
   if(full(v))row.append(el('button',{className:'link',textContent:'Remove answer',onclick:()=>{S.a[i]=null;delete S.d[i];save();dlg.close();draw()}}));
-  sheet(q.q,el('h2',{textContent:q.e+' '+q.q}),...body,row);ok();
+  sheet(q.q,el('h2',{textContent:q.e+' '+q.q}),...body,row);ok();p?.size();
   if(q.k==='page'){dlg.querySelectorAll('.line').forEach(fit);const t=[...dlg.querySelectorAll('textarea')].find(x=>!x.value.trim())||dlg.querySelector('textarea');t.focus();t.setSelectionRange(t.value.length,t.value.length)}
   const b=$('g'+i).getBoundingClientRect();dlg.style.transformOrigin=`${b.x+b.width/2-dlg.offsetLeft}px ${b.y+b.height/2-dlg.offsetTop}px`}
 
@@ -198,18 +218,23 @@ function show(i){
    who can be sent a tree of their own with the same questions.
    Nothing is stored online, so the page works from any host and in both directions. */
 const LABEL=Q.map((q,i)=>`${i+1}. ${q.l}`),onClaude=/claudeusercontent/.test(location.hostname);
-const plain=i=>{const q=Q[i],v=S.a[i];return !full(v)?'-':q.k==='page'?(q.f?q.f.map((l,j)=>(lab(l)+(v[j]||'').trim()).trimEnd()).join('\n'):(q.lead?q.lead+'\n':'')+v.trim()):q.k==='team'?v.map(x=>q.o[x]).join(', '):q.k==='luck'?`${v+1} - ${q.o[v]}`:`${q.o[v]}\n${q.w[v]}`};
+const plain=i=>{const q=Q[i],v=S.a[i];return !full(v)?'-':q.k==='page'?(q.f?q.f.map((l,j)=>(lab(l)+(v[j]||'').trim()).trimEnd()).join('\n'):(q.lead?q.lead+'\n':'')+v.trim()+(q.draw&&S.draw?'\n(+ my drawing, pasted separately 🎨)':'')):q.k==='team'?v.map(x=>q.o[x]).join(', '):q.k==='luck'?`${v+1} - ${q.o[v]}`:`${q.o[v]}\n${q.w[v]}`};
 const text=()=>`🎄 ${S.me}'s Christmas tree\n\n`+LABEL.map((l,i)=>l+'\n'+plain(i)).join('\n\n');
 function copyBtn(label,get,after){
   const b=el('button',{className:'btn',textContent:label}),slot=el('div');
   b.onclick=async()=>{const t=get();if(!t)return;try{await navigator.clipboard.writeText(t);b.textContent='Copied! Paste it in the chat 💌';setTimeout(()=>b.textContent=label,3000)}catch{const x=el('textarea',{value:t,readOnly:true,ariaLabel:'Text to copy'});slot.replaceChildren(el('p',{className:'note2',textContent:'Copy this yourself:'}),x);x.select()}};
   return[b,slot]}
+function pic(){
+  const b=el('button',{className:'btn',textContent:'Copy my drawing 🎨'}),dl=el('a',{className:'link',href:S.draw,download:'my-drawing.png',textContent:'Download it instead'});
+  b.onclick=async()=>{try{const blob=await (await fetch(S.draw)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);b.textContent='Copied! Paste it in the chat 💌';setTimeout(()=>b.textContent='Copy my drawing 🎨',3000)}catch{b.textContent='Could not copy, use download'}};
+  return el('div',{className:'row'},b,dl)}
 function submit(){
   const to=S.them,h2=el('h2',{textContent:'✅ Your answers are copied'}),[b,sl]=copyBtn('Copy again',text);b.className='link';
   const row=el('div',{className:'row'},b);
+  const art=S.draw?[el('hr'),el('p',{textContent:`🎨 Paste your drawing in the chat too.`}),el('img',{className:'drawn',src:S.draw,alt:'Your drawing'}),pic()]:[];
   if(!onClaude)row.prepend(el('a',{className:'btn slack',href:'slack://open',textContent:'Open Slack'}));
   const [ask,asl]=copyBtn(`Ask ${to} the same questions 😄`,()=>`Your turn now, ${to}! 🎁 Here is a tree for you: ${onClaude?PAGE:location.origin+location.pathname}#${inviteHash(to,S.me)}`);
-  sheet('Submit',h2,el('p',{textContent:`Now open Slack, go to your chat with ${to}, paste and send. ${to} is waiting for your answers! 💌`}),row,sl,
+  sheet('Submit',h2,el('p',{textContent:`Now open Slack, go to your chat with ${to}, paste and send. ${to} is waiting for your answers! 💌`}),row,sl,...art,
     el('hr'),el('p',{textContent:`Want ${to} to answer the same ${Q.length} questions? Copy this link and send it to ${to} too.`}),ask,asl);
   party();
   navigator.clipboard.writeText(text()).catch(()=>{h2.textContent='Copy your answers';b.textContent='Copy';b.click()})}
@@ -221,7 +246,7 @@ function askName(after){
   sheet('Your name',el('h2',{textContent:'👋 Welcome! Please enter your good name'}),el('p',{textContent:`${S.them} made this Christmas tree for you.`}),el('label',{textContent:'Your name'},input),go);
   $('x').remove();dlg.dataset.lock='1';input.focus()}
 $('send').onclick=()=>S.me.trim()?submit():askName(submit);
-$('clear').onclick=()=>sheet('Clear all',el('h2',{textContent:'Clear all answers?'}),el('p',{textContent:'Every gift closes again and you start fresh. This cannot be undone.'}),el('button',{className:'btn',textContent:'Yes, clear all',onclick:()=>{S.a=fresh().a;S.d={};save();dlg.close();draw()}}));
+$('clear').onclick=()=>sheet('Clear all',el('h2',{textContent:'Clear all answers?'}),el('p',{textContent:'Every gift closes again and you start fresh. This cannot be undone.'}),el('button',{className:'btn',textContent:'Yes, clear all',onclick:()=>{S.a=fresh().a;S.d={};S.draw=null;save();dlg.close();draw()}}));
 
 /* confetti, once, when the last answer goes up */
 function party(){
