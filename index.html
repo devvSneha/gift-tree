@@ -180,7 +180,8 @@ function show(i){
     else body=[...hint,...(q.lead?[el('p',{className:'lead',textContent:q.lead})]:[]),el('textarea',{className:'page',maxLength:2000,value:cur??'',ariaLabel:q.q,oninput:e=>set(e.target.value)})]}
   else if(q.k==='team'){const box=el('div',{className:'names'});q.o.forEach((o,j)=>box.append(el('button',{className:'nm',textContent:o,ariaPressed:String(!!cur?.includes(j)),onclick:e=>{const on=cur?.includes(j);set(on?cur.filter(x=>x!==j):[...(cur||[]),j]);e.currentTarget.ariaPressed=String(!on)}})));body=[el('p',{textContent:q.h}),box]}
   else{const mood=q.k==='mood',box=el('div',{className:mood?'opts':'nums'}),say=el('p',{className:'ans',role:'status',hidden:true});
-    const lock=()=>{if(!full(cur))return;[...box.children].forEach((b,m)=>{b.disabled=true;if(m===cur){b.ariaPressed='true';b.classList.add('yes')}});say.hidden=false;say.textContent=mood?q.w[cur]:'🔮 '+q.o[cur]};
+    // a mood answer can be changed at any time; the lucky number is drawn once and stays
+    const lock=()=>{if(!full(cur))return;[...box.children].forEach((b,m)=>{b.disabled=!mood;b.ariaPressed=String(m===cur);b.classList.toggle('yes',m===cur)});say.hidden=false;say.textContent=mood?q.w[cur]:'🔮 '+q.o[cur]};
     q.o.forEach((o,j)=>box.append(el('button',{className:mood?'opt':'num',textContent:mood?o:j+1,ariaPressed:'false',onclick:()=>{set(j);lock()}})));body=[box,say];lock()}
   hang.onclick=()=>{const was=n();S.a[i]=cur;delete S.d[i];save();hang.disabled=true;
     const end=()=>{dlg.close();draw(i);$('g'+i).focus({preventScroll:true});if(was===Q.length-1&&n()===Q.length)party()};
