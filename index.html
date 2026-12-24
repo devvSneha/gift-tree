@@ -86,8 +86,6 @@ textarea{resize:vertical;min-height:92px;margin-bottom:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 hr{border:0;border-top:2px dashed #b9d0b4;margin:18px 0 14px}
 .note2{font-size:15px;margin:9px 0 0}
-#fw{position:absolute;z-index:-1;left:0;top:0;width:min(44vw,560px);height:min(52dvh,440px);pointer-events:none}
-@media(max-width:600px){#fw{width:70vw;height:34dvh}}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 @media(max-width:1000px){.yr{display:none}}
 @media(max-width:600px){.tree{height:min(122vw,66dvh);min-height:400px}header{padding-top:16px}header p{font-size:16px}}
@@ -96,7 +94,6 @@ hr{border:0;border-top:2px dashed #b9d0b4;margin:18px 0 14px}
 </head>
 <body>
 <main>
-  <canvas id="fw" aria-hidden="true"></canvas>
   <header><h1 id="ttl">Merry Christmas and Happy New Year!</h1><p id="sub">Tap any gift on the tree to open it.</p></header>
   <div class="air"><div id="santa" aria-hidden="true"><svg viewBox="0 0 560 130">
     <path d="M4 48q30-12 60 0t62 0v42q-30 12-60 0T4 90l12-21z" fill="#14563a"/><text x="70" y="76" text-anchor="middle" font-size="19" font-weight="700" fill="#ffe08a">Happy 2027</text><path d="M126 69h50" stroke="#5c3a1e" stroke-width="2"/>
@@ -259,28 +256,6 @@ function askName(after){
   $('x').remove();dlg.dataset.lock='1';input.focus()}
 $('send').onclick=()=>S.me.trim()?submit():askName(submit);
 $('clear').onclick=()=>sheet('Clear all',el('h2',{textContent:'Clear all answers?'}),el('p',{textContent:'Every gift closes again and you start fresh. This cannot be undone.'}),el('button',{className:'btn',textContent:'Yes, clear all',onclick:()=>{S.a=fresh().a;S.d={};save();dlg.close();draw()}}));
-
-/* fireworks: two shells at a time rise and burst in the top-left sky, then fade and fall */
-(()=>{
-  if(calm)return;const c=$('fw'),x=c.getContext('2d'),COL=[['#e8a400','#c4202f'],['#e0142c','#f0a500'],['#d81b74','#e8a400'],['#ff6a00','#e0142c'],['#7a1fd6','#e8a400']];
-  let W,H,shells=[],sparks=[],next=0,last=performance.now();
-  const size=()=>{const d=devicePixelRatio||1;W=c.offsetWidth;H=c.offsetHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
-  const launch=(t,slot)=>{const sx=W*(slot?.62:.3)+(Math.random()-.5)*W*.12;shells.push({x:sx,y:H,vx:(Math.random()-.5)*20,vy:-(H*.95+Math.random()*H*.25),ty:H*(.12+Math.random()*.14),col:COL[Math.random()*COL.length|0],trail:[]})};
-  const flashes=[];
-  const burst=s=>{flashes.push({x:s.x,y:s.y,r:H*.16,life:1,col:s.col[0]});const n=110+Math.random()*40|0,sp=H*(.42+Math.random()*.12);for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.2,v=sp*(.35+Math.random()*.65);
-    sparks.push({x:s.x,y:s.y,px:s.x,py:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,fade:.45+Math.random()*.35,col:Math.random()<.25?s.col[1]:s.col[0],glit:Math.random()<.35})}};
-  const step=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;
-    if(t>next){launch(t,0);setTimeout(()=>launch(performance.now(),1),500+Math.random()*500);next=t+2600+Math.random()*1400}
-    x.clearRect(0,0,W,H);x.globalCompositeOperation='source-over';
-    shells=shells.filter(s=>{s.vy+=H*1.1*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.trail.push([s.x,s.y]);if(s.trail.length>8)s.trail.shift();
-      x.strokeStyle=s.col[1];x.lineWidth=2;x.globalAlpha=.8;x.beginPath();s.trail.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
-      if(s.y<=s.ty||s.vy>=0){burst(s);return false}return true});
-    flashes.splice(0,flashes.length,...flashes.filter(f=>{f.life-=3*dt;if(f.life<=0)return false;const g=x.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);g.addColorStop(0,f.col+'66');g.addColorStop(1,f.col+'00');x.globalAlpha=f.life;x.fillStyle=g;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();return true}));
-    sparks=sparks.filter(p=>{p.px=p.x;p.py=p.y;p.vx*=1-1.6*dt;p.vy*=1-1.6*dt;p.vy+=H*.18*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=p.fade*.8*dt;if(p.life<=0)return false;
-      const a=p.glit?(Math.random()<.5?p.life:p.life*.25):p.life;x.globalAlpha=Math.max(0,a);x.strokeStyle=p.col;x.lineWidth=3;x.shadowColor=p.col;x.shadowBlur=10;
-      x.beginPath();x.moveTo(p.px-(p.x-p.px)*3,p.py-(p.y-p.py)*3);x.lineTo(p.x,p.y);x.stroke();return true});
-    x.shadowBlur=0;x.globalAlpha=1;requestAnimationFrame(step)};
-  requestAnimationFrame(step)})();
 
 /* confetti, once, when the last answer goes up */
 function party(){
