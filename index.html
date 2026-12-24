@@ -106,17 +106,17 @@ const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:r
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 // kind: page (a big sheet to write on), team (pick any names), luck and mood (o = options, w = what each one reveals).
 // Answers are saved by position. If a question changes, raise VER and list its position in CHANGED.
-const VER=5,CHANGED=[0,1,2,3,4,5,6,7,8,9];
+const VER=6,CHANGED=[0,1,2,3,4,5,6,7,8,9];
 const Q=[
  {e:'📸',k:'page',l:'Three best moments of 2026',q:'Three best moments of your 2026?',s:'1. \n\n2. \n\n3. '},
- {e:'🎬',k:'page',l:'2026 as a movie',q:'If your 2026 was a movie, what would it be?',h:'Give it a title, a genre and the scene everyone will remember.',s:'Title: \n\nGenre: \n\nBest scene: '},
+ {e:'📱',k:'page',l:'My 2026 as an app review',q:'Your 2026 was an app. Rate it and write a review.',h:'Example: "4 stars. Great new features, but way too many surprise updates."',s:'Stars (out of 5): \n\nReview: '},
  {e:'👩‍💻',k:'team',l:'Teammates I enjoy working with',q:'Zangula special! Which teammates do you enjoy working with the most?',h:'Pick as many as you like.',o:['Yogesh','Abhay','Ayush','Gaurav','Rudransh','Aswathy','Vidhi','Dinesh','Dharmender','Virendra','Shubham','Ajay','Naman','Gerald','Eithan','Sneha']},
  {e:'🏆',k:'page',l:'My funny award',q:'Give a teammate a funny award. Who wins, and for what?',h:'Example: the "Internet Died at 5:55 pm" award. You know who. 😄',s:'Award: \n\nWinner: \n\nWhy: '},
  {e:'🎲',k:'luck',l:'Lucky number',q:'Pick a number. It decides your 2027.',o:['A trip you did not plan will be the best one of the year. Keep a bag half packed.','You will win an argument in 2027. Only one. Choose it carefully.','Someone will say "you were right". Please record it, nobody will believe you.','You will join a gym. The gym will miss you by February.','Good news is coming on a very ordinary Tuesday.','You will finally close all 47 browser tabs. By accident.']},
  {e:'☕',k:'mood',l:'One small change at 5:55 pm',q:'It is 5:55 pm. Someone says "just one small change". You...',
   o:['Say "5 minutes only" and open the laptop again','Suddenly have no internet','First chai, then we talk','Say "tomorrow morning, promise"'],
   w:['You are the Hero of the team. Those 5 minutes ended at 9 pm, but it got done. 🦸','You are the Magician. Nobody has ever seen you vanish, only your green dot. 🎩','You are the Wise One. Half of all bugs get solved over chai anyway. 🫖','You are the Diplomat. Nobody asked which morning. 😎']},
- {e:'🪶',k:'page',l:'My 2026 in a poem',q:'Write your 2026 as a little poem or shayari.',h:'Four lines is enough. Rhyme is optional, feelings are compulsory.',s:''},
+ {e:'⏳',k:'page',l:'A note to myself for 31 December 2027',q:'Time capsule! Write a note to yourself, to open on 31 December 2027.',h:'What do you hope has changed by then? What should stay exactly the same?',s:'Dear me of 31 December 2027,\n\n'},
  {e:'🧞',k:'mood',l:'One office wish for 2027',q:'A genie gives the office one wish for 2027. You wish for...',
   o:['A 4-day work week','No meetings on Mondays','Bugs that fix themselves','Free chai and samosa every evening'],
   w:['You are the Dreamer. From now on Friday is called "Saturday Eve". 🌴','You are the Guardian. Mondays finally belong to real work. 🛡️','You are the Optimist. The bugs heard you and they are laughing. 🐞','You are the Crowd Favourite. Your desk is now the busiest one in the office. 🥟']},
@@ -180,7 +180,7 @@ function show(i){
   const row=el('div',{className:'row'},hang);
   if(full(v))row.append(el('button',{className:'link',textContent:'Remove answer',onclick:()=>{S.a[i]=null;delete S.d[i];save();dlg.close();draw()}}));
   sheet(q.q,el('h2',{textContent:q.e+' '+q.q}),...body,row);ok();
-  if(q.k==='page'){const t=$('f'+i);t.focus();if(words(t.value)===words(q.s)&&q.s){const c=q.s.indexOf('\n');t.setSelectionRange(c,c)}}
+  if(q.k==='page'){const t=$('f'+i);t.focus();if(words(t.value)===words(q.s)&&q.s){const c=/\n\n$/.test(q.s)?q.s.length:q.s.indexOf('\n');t.setSelectionRange(c,c)}}
   const b=$('g'+i).getBoundingClientRect();dlg.style.transformOrigin=`${b.x+b.width/2-dlg.offsetLeft}px ${b.y+b.height/2-dlg.offsetTop}px`}
 
 /* submit: the answers are copied as plain text and pasted into the Slack chat with the person who sent the tree.
