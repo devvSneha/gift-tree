@@ -57,6 +57,8 @@ dialog p{margin:0 0 14px}
 label{display:block;font-weight:700;margin-bottom:11px}
 input,textarea{display:block;width:100%;margin-top:3px;font:400 18px/1.4 Kalam,cursive;padding:8px 12px;border:2px solid #b9d0b4;border-radius:10px;background:#fff}
 .page{min-height:min(46dvh,400px);padding:6px 16px 0 44px;font-size:21px;line-height:36px;border:0;border-radius:4px;box-shadow:0 1px 5px #0e352430;background:linear-gradient(90deg,transparent 32px,#e9a3a8 32px 33px,transparent 33px),repeating-linear-gradient(#fff 0 35px,#cfe0ee 35px 36px) 0 6px;background-attachment:local}
+label.fl{margin:0 0 4px;font-size:15px}.page.line{min-height:108px;margin:2px 0 12px}
+.lead{font:400 21px/1.3 Kalam,cursive;margin:0 0 6px}
 dialog.wide{width:min(640px,calc(100vw - 20px))}
 .names{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .nm{min-height:44px;padding:8px 16px;border:2px solid #b9d0b4;border-radius:99px;background:#fff}
@@ -104,26 +106,26 @@ hr{border:0;border-top:2px dashed #b9d0b4;margin:18px 0 14px}
 const OWNER='Sneha',PAGE='https://claude.ai/artifact/YCHAr1F2EL9SRmsFpLBSNF';
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-// kind: page (a big sheet to write on), team (pick any names), luck and mood (o = options, w = what each one reveals).
+// kind: page (a big sheet to write on; f = one box per fixed label, lead = a fixed first line), team (pick any names), luck and mood (o = options, w = what each one reveals).
 // Answers are saved by position. If a question changes, raise VER and list its position in CHANGED.
-const VER=7,CHANGED=[0,1,2,3,4,5,6,7,8,9];
+const VER=8,CHANGED=[0,1,2,3,4,5,6,7,8,9];
 const Q=[
- {e:'📸',k:'page',l:'Three best moments of 2026',q:'Three best moments of your 2026?',s:'1. \n\n2. \n\n3. '},
+ {e:'📸',k:'page',l:'Three best moments of 2026',q:'Three best moments of your 2026?',f:['1.','2.','3.']},
  {e:'🦸',k:'mood',l:'My secret superpower of 2026',q:'Which secret superpower did you use the most in 2026?',
   o:['Fixing anything with "restart karke dekho"','Looking very busy in meetings with the camera off','Finding the bug 2 minutes before the demo','Saying "on it!" and then actually doing it'],
   w:['You are the Restart Guru. Half of all tech problems are scared of you. 🔄','You are the Silent Ninja. Present everywhere, seen nowhere. 🥷','You are the Last-Minute Legend. Pressure makes diamonds, and you make demos. 💎','You are the Rare Gem. People who say "on it" and mean it are hard to find. 🌟']},
  {e:'👩‍💻',k:'team',l:'Teammates I enjoy working with',q:'Zangula special! Which teammates do you enjoy working with the most?',h:'Pick as many as you like.',o:['Yogesh','Abhay','Ayush','Gaurav','Rudransh','Aswathy','Vidhi','Dinesh','Dharmender','Virendra','Shubham','Ajay','Naman','Gerald','Eithan','Sneha']},
- {e:'🏆',k:'page',l:'My funny award',q:'Give a teammate a funny award. Who wins, and for what?',h:'Example: the "Internet Died at 5:55 pm" award. You know who. 😄',s:'Award: \n\nWinner: \n\nWhy: '},
+ {e:'🏆',k:'page',l:'My funny award',q:'Give a teammate a funny award. Who wins, and for what?',h:'Example: the "Internet Died at 5:55 pm" award. You know who. 😄',f:['Award','Winner','Why']},
  {e:'🎲',k:'luck',l:'Lucky number',q:'Pick a number. It decides your 2027.',o:['A trip you did not plan will be the best one of the year. Keep a bag half packed.','You will win an argument in 2027. Only one. Choose it carefully.','Someone will say "you were right". Please record it, nobody will believe you.','You will join a gym. The gym will miss you by February.','Good news is coming on a very ordinary Tuesday.','You will finally close all 47 browser tabs. By accident.']},
  {e:'☕',k:'mood',l:'One small change at 5:55 pm',q:'It is 5:55 pm. Someone says "just one small change". You...',
   o:['Say "5 minutes only" and open the laptop again','Suddenly have no internet','First chai, then we talk','Say "tomorrow morning, promise"'],
   w:['You are the Hero of the team. Those 5 minutes ended at 9 pm, but it got done. 🦸','You are the Magician. Nobody has ever seen you vanish, only your green dot. 🎩','You are the Wise One. Half of all bugs get solved over chai anyway. 🫖','You are the Diplomat. Nobody asked which morning. 😎']},
- {e:'⏳',k:'page',l:'A note to myself for 31 December 2027',q:'Time capsule! Write a note to yourself, to open on 31 December 2027.',h:'What do you hope has changed by then? What should stay exactly the same?',s:'Dear me of 31 December 2027,\n\n'},
+ {e:'⏳',k:'page',l:'A note to myself for 31 December 2027',q:'Time capsule! Write a note to yourself, to open on 31 December 2027.',h:'What do you hope has changed by then? What should stay exactly the same?',lead:'Dear me of 31 December 2027,'},
  {e:'🧞',k:'mood',l:'One office wish for 2027',q:'A genie gives the office one wish for 2027. You wish for...',
   o:['A 4-day work week','No meetings on Mondays','Bugs that fix themselves','Free chai and samosa every evening'],
   w:['You are the Dreamer. From now on Friday is called "Saturday Eve". 🌴','You are the Guardian. Mondays finally belong to real work. 🛡️','You are the Optimist. The bugs heard you and they are laughing. 🐞','You are the Crowd Favourite. Your desk is now the busiest one in the office. 🥟']},
- {e:'🌠',k:'page',l:'Three wishes for 2027',q:'Three wishes for your 2027?',s:'1. \n\n2. \n\n3. '},
- {e:'💌',k:'page',l:'A letter for you',q:'Write a little letter to the person who sent you this tree.',s:''}
+ {e:'🌠',k:'page',l:'Three wishes for 2027',q:'Three wishes for your 2027?',f:['1.','2.','3.']},
+ {e:'💌',k:'page',l:'A letter for you',q:'Write a little letter to the person who sent you this tree.'}
 ];
 // gifts sit in rows of 1, 2, 3 and 4, like the tree
 const SLOT=[[50,25],[38,40],[62,40],[27,56],[50,56],[73,56],[15,74],[38.3,75],[61.7,75],[85,74]];
@@ -145,7 +147,8 @@ const slug=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replac
 Q.forEach((q,i)=>{const g=el('button',{id:'g'+i});g.style.left=SLOT[i][0]+'%';g.style.top=SLOT[i][1]+'%';g.onclick=()=>show(i);$('tree').append(g)});
 // what was written, without the printed 1. 2. 3.
 const words=v=>v.replace(/^\s*[123]\.[ \t]*/gm,'').replace(/\s+/g,' ').trim();
-const brief=i=>{const q=Q[i],v=S.a[i];return q.k==='page'?words(v):q.k==='team'?v.map(x=>q.o[x]).join(', '):q.k==='luck'?`Lucky number ${v+1}`:q.w[v].match(/the (.*?)[.] |the (.*?) of/)?.slice(1).find(Boolean)||'Done'};
+const lab=l=>l.endsWith('.')?l+' ':l+': ';
+const brief=i=>{const q=Q[i],v=S.a[i];return q.k==='page'?(q.f?v.map(words).filter(Boolean).join(' · '):words(v)):q.k==='team'?v.map(x=>q.o[x]).join(', '):q.k==='luck'?`Lucky number ${v+1}`:q.w[v].match(/the (.*?)[.] |the (.*?) of/)?.slice(1).find(Boolean)||'Done'};
 function drawGift(i,shut){
   const g=$('g'+i),f=full(S.a[i]),[b,r]=BOX[i%3];g.className='g'+(f?' done':'')+(shut?' shut':'');g.ariaLabel=f?`Gift ${i+1}, closed with your answer: ${brief(i)}`:`Gift ${i+1}, not opened yet`;
   const mark=f?'<path d="M41 72l7 7 12-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':`<text x="50" y="81" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">${i+1}</text>`;
@@ -170,9 +173,11 @@ function show(i){
   const q=Q[i],v=S.a[i];open=i;$('g'+i).classList.add('on');
   let cur=S.d[i]??(Array.isArray(v)?[...v]:v),body;dlg.classList.toggle('wide',q.k==='page');
   const hang=el('button',{className:'btn',textContent:'Put it in and close the gift 🎁'});
-  const ok=()=>hang.disabled=q.k==='page'?!words(cur||'')||words(cur)===words(q.s):q.k==='team'?!cur?.length:!full(cur);
+  const ok=()=>hang.disabled=q.k==='page'?(q.f?!cur?.some(x=>words(x)):!words(cur||'')):q.k==='team'?!cur?.length:!full(cur);
   const set=x=>{cur=x;S.d[i]=x;save();ok()};
-  if(q.k==='page')body=[...(q.h?[el('p',{textContent:q.h})]:[]),el('textarea',{id:'f'+i,className:'page',maxLength:2000,value:cur??q.s,ariaLabel:q.q,oninput:e=>set(e.target.value)})];
+  if(q.k==='page'){const hint=q.h?[el('p',{textContent:q.h})]:[];
+    if(q.f){cur=Array.isArray(cur)?cur:q.f.map(()=>'');body=[...hint,...q.f.map((l,j)=>el('label',{className:'fl',textContent:l.endsWith('.')?l.slice(0,-1)+'.':l},el('textarea',{className:'page line',maxLength:700,value:cur[j]||'',oninput:e=>{const c=[...cur];c[j]=e.target.value;set(c)}})))]}
+    else body=[...hint,...(q.lead?[el('p',{className:'lead',textContent:q.lead})]:[]),el('textarea',{className:'page',maxLength:2000,value:cur??'',ariaLabel:q.q,oninput:e=>set(e.target.value)})]}
   else if(q.k==='team'){const box=el('div',{className:'names'});q.o.forEach((o,j)=>box.append(el('button',{className:'nm',textContent:o,ariaPressed:String(!!cur?.includes(j)),onclick:e=>{const on=cur?.includes(j);set(on?cur.filter(x=>x!==j):[...(cur||[]),j]);e.currentTarget.ariaPressed=String(!on)}})));body=[el('p',{textContent:q.h}),box]}
   else{const mood=q.k==='mood',box=el('div',{className:mood?'opts':'nums'}),say=el('p',{className:'ans',role:'status',hidden:true});
     const lock=()=>{if(!full(cur))return;[...box.children].forEach((b,m)=>{b.disabled=true;if(m===cur){b.ariaPressed='true';b.classList.add('yes')}});say.hidden=false;say.textContent=mood?q.w[cur]:'🔮 '+q.o[cur]};
@@ -183,14 +188,14 @@ function show(i){
   const row=el('div',{className:'row'},hang);
   if(full(v))row.append(el('button',{className:'link',textContent:'Remove answer',onclick:()=>{S.a[i]=null;delete S.d[i];save();dlg.close();draw()}}));
   sheet(q.q,el('h2',{textContent:q.e+' '+q.q}),...body,row);ok();
-  if(q.k==='page'){const t=$('f'+i);t.focus();if(words(t.value)===words(q.s)&&q.s){const c=/\n\n$/.test(q.s)?q.s.length:q.s.indexOf('\n');t.setSelectionRange(c,c)}}
+  if(q.k==='page'){const t=[...dlg.querySelectorAll('textarea')].find(x=>!x.value.trim())||dlg.querySelector('textarea');t.focus();t.setSelectionRange(t.value.length,t.value.length)}
   const b=$('g'+i).getBoundingClientRect();dlg.style.transformOrigin=`${b.x+b.width/2-dlg.offsetLeft}px ${b.y+b.height/2-dlg.offsetTop}px`}
 
 /* submit: the answers are copied as plain text and pasted into the Slack chat with the person who sent the tree,
    who can be sent a tree of their own with the same questions.
    Nothing is stored online, so the page works from any host and in both directions. */
 const LABEL=Q.map((q,i)=>`${i+1}. ${q.l}`),onClaude=/claudeusercontent/.test(location.hostname);
-const plain=i=>{const q=Q[i],v=S.a[i];return !full(v)?'-':q.k==='page'?v.trim():q.k==='team'?v.map(x=>q.o[x]).join(', '):q.k==='luck'?`${v+1} - ${q.o[v]}`:`${q.o[v]}\n${q.w[v]}`};
+const plain=i=>{const q=Q[i],v=S.a[i];return !full(v)?'-':q.k==='page'?(q.f?q.f.map((l,j)=>(lab(l)+(v[j]||'').trim()).trimEnd()).join('\n'):(q.lead?q.lead+'\n':'')+v.trim()):q.k==='team'?v.map(x=>q.o[x]).join(', '):q.k==='luck'?`${v+1} - ${q.o[v]}`:`${q.o[v]}\n${q.w[v]}`};
 const text=()=>`🎄 ${S.me}'s Christmas tree\n\n`+LABEL.map((l,i)=>l+'\n'+plain(i)).join('\n\n');
 function copyBtn(label,get,after){
   const b=el('button',{className:'btn',textContent:label}),slot=el('div');
