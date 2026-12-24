@@ -106,10 +106,12 @@ const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:r
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 // kind: page (a big sheet to write on), team (pick any names), luck and mood (o = options, w = what each one reveals).
 // Answers are saved by position. If a question changes, raise VER and list its position in CHANGED.
-const VER=6,CHANGED=[0,1,2,3,4,5,6,7,8,9];
+const VER=7,CHANGED=[0,1,2,3,4,5,6,7,8,9];
 const Q=[
  {e:'📸',k:'page',l:'Three best moments of 2026',q:'Three best moments of your 2026?',s:'1. \n\n2. \n\n3. '},
- {e:'📱',k:'page',l:'My 2026 as an app review',q:'Your 2026 was an app. Rate it and write a review.',h:'Example: "4 stars. Great new features, but way too many surprise updates."',s:'Stars (out of 5): \n\nReview: '},
+ {e:'🦸',k:'mood',l:'My secret superpower of 2026',q:'Which secret superpower did you use the most in 2026?',
+  o:['Fixing anything with "restart karke dekho"','Looking very busy in meetings with the camera off','Finding the bug 2 minutes before the demo','Saying "on it!" and then actually doing it'],
+  w:['You are the Restart Guru. Half of all tech problems are scared of you. 🔄','You are the Silent Ninja. Present everywhere, seen nowhere. 🥷','You are the Last-Minute Legend. Pressure makes diamonds, and you make demos. 💎','You are the Rare Gem. People who say "on it" and mean it are hard to find. 🌟']},
  {e:'👩‍💻',k:'team',l:'Teammates I enjoy working with',q:'Zangula special! Which teammates do you enjoy working with the most?',h:'Pick as many as you like.',o:['Yogesh','Abhay','Ayush','Gaurav','Rudransh','Aswathy','Vidhi','Dinesh','Dharmender','Virendra','Shubham','Ajay','Naman','Gerald','Eithan','Sneha']},
  {e:'🏆',k:'page',l:'My funny award',q:'Give a teammate a funny award. Who wins, and for what?',h:'Example: the "Internet Died at 5:55 pm" award. You know who. 😄',s:'Award: \n\nWinner: \n\nWhy: '},
  {e:'🎲',k:'luck',l:'Lucky number',q:'Pick a number. It decides your 2027.',o:['A trip you did not plan will be the best one of the year. Keep a bag half packed.','You will win an argument in 2027. Only one. Choose it carefully.','Someone will say "you were right". Please record it, nobody will believe you.','You will join a gym. The gym will miss you by February.','Good news is coming on a very ordinary Tuesday.','You will finally close all 47 browser tabs. By accident.']},
