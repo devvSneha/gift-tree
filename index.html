@@ -71,6 +71,7 @@ dialog.wide{width:min(640px,calc(100vw - 20px))}
 #read{width:min(680px,calc(100vw - 28px));margin:18px auto 34px;padding:24px 24px 6px;background:var(--paper);border-radius:14px;box-shadow:0 18px 50px #03150c50}
 .qa h3{margin:0 0 4px;font:700 15px/1.3 Figtree,system-ui,sans-serif;color:var(--deep)}.qa p{margin:0 0 18px;font:400 20px/1.4 Kalam,cursive;white-space:pre-wrap;overflow-wrap:anywhere}
 .bye .g,.bye .foot{display:none}.bye main{justify-content:flex-start}
+dialog>.big{font-size:52px;line-height:1.1;text-align:center;margin-bottom:6px}
 .thanks{text-align:center;padding:6px 4px 14px}.thanks .big{font-size:64px;line-height:1.1}.thanks h2{font-size:32px}
 textarea{resize:vertical;min-height:92px;margin-bottom:14px}
 .opts{display:grid;gap:8px;margin-bottom:14px}
@@ -149,6 +150,8 @@ const save=()=>{try{localStorage.setItem('tree:'+key,JSON.stringify(S))}catch{}}
 /* the link says who it is for and who sent it: #abhay-from-sneha */
 const nice=s=>s.split('-').filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ').slice(0,30);
 const inviteHash=(to,from)=>(slug(to)||'friend')+'-from-'+(slug(from)||'friend');
+// a tree sent back by someone who already answered: #sneha-asked-by-riya
+const askHash=(to,from)=>(slug(to)||'friend')+'-asked-by-'+(slug(from)||'friend');
 const slug=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
 
 Q.forEach((q,i)=>{const g=el('button',{id:'g'+i});g.style.left=SLOT[i][0]+'%';g.style.top=SLOT[i][1]+'%';g.onclick=()=>show(i);$('tree').append(g)});
@@ -219,7 +222,7 @@ function submit(){
   const to=S.them,link=answersLink(),h2=el('h2',{textContent:'✅ Your answers link is copied'}),[b,sl]=copyBtn('Copy again',()=>link);b.className='link';
   const row=el('div',{className:'row'},b);
   if(!onClaude)row.prepend(el('a',{className:'btn slack',href:'slack://open',textContent:'Open Slack'}));
-  const [ask,asl]=copyBtn(`Ask ${to} the same questions 😄`,()=>`Your turn now, ${to}! 🎁 Here is a tree for you: ${HERE()}#${inviteHash(to,S.me)}`);
+  const [ask,asl]=copyBtn(`Ask ${to} the same questions 😄`,()=>`Your turn now, ${to}! 🎁 I answered all ${Q.length} questions on the Christmas tree, now I want your answers too: ${HERE()}#${askHash(to,S.me)}`);
   sheet('Submit',h2,el('p',{textContent:`Now open Slack, go to your chat with ${to}, paste the link and send. Only the link shows in the chat, and ${to} opens it to see your answers. 💌`}),row,sl,
     el('hr'),el('p',{textContent:`Want ${to} to answer the same ${Q.length} questions? Copy this link and send it to ${to} too.`}),ask,asl);
   party();
@@ -241,7 +244,9 @@ function askName(after){
   const go=el('button',{className:'btn',textContent:"Let's go 🎄",disabled:!S.me.trim()});
   const input=el('input',{id:'me',maxLength:30,value:S.me,autocomplete:'off',oninput:e=>{go.disabled=!e.target.value.trim()},onkeydown:e=>{if(e.key==='Enter'&&!go.disabled)go.click()}});
   go.onclick=()=>{S.me=nice(slug(input.value))||input.value.trim();S.named=true;save();delete dlg.dataset.lock;dlg.close();draw();after?.()};
-  sheet('Your name',el('h2',{textContent:'👋 Welcome! Please enter your good name'}),el('p',{textContent:`${S.them} made this Christmas tree for you.`}),el('label',{textContent:'Your name'},input),go);
+  const head=S.ask?[el('div',{className:'big',textContent:'🎁'}),el('h2',{textContent:`${S.them} has asked you the same ${Q.length} questions!`}),el('p',{textContent:`${S.them} already answered all ${Q.length} gifts on this Christmas tree, and now wants to read your answers too. Enter your good name to start.`})]
+    :[el('h2',{textContent:'👋 Welcome! Please enter your good name'}),el('p',{textContent:`${S.them} made this Christmas tree for you.`})];
+  sheet('Your name',...head,el('label',{textContent:'Your name'},input),go);
   $('x').remove();dlg.dataset.lock='1';input.focus()}
 $('send').onclick=()=>S.me.trim()?submit():askName(submit);
 $('clear').onclick=()=>sheet('Clear all',el('h2',{textContent:'Clear all answers?'}),el('p',{textContent:'Every gift closes again and you start fresh. This cannot be undone.'}),el('button',{className:'btn',textContent:'Yes, clear all',onclick:()=>{S.a=fresh().a;S.d={};save();dlg.close();draw()}}));
@@ -257,7 +262,7 @@ const cur=()=>location.hash.slice(1);
 function go(h){
   if(h.startsWith('answers.'))return read(h.slice(8));
   document.body.classList.remove('reading');$('read')?.remove();
-  const s=fresh(),m=h.match(/^(?:(.*?)-)?from-(.*)$/),to=m?m[1]||'':h;s.me=to==='friend'||to==='open'?'':nice(to);s.them=m?nice(m[2]):'';
+  const s=fresh(),k=h.match(/^(.*?)-asked-by-(.*)$/),m=k||h.match(/^(?:(.*?)-)?from-(.*)$/),to=m?m[1]||'':h;s.me=to==='friend'||to==='open'?'':nice(to);s.them=m?nice(m[2]):'';s.ask=!!k;
   try{const had=JSON.parse(localStorage.getItem('tree:'+h));if(had&&Array.isArray(had.a))Object.assign(s,norm(had))}catch{}
   s.them=s.them||OWNER;key=h;S=s;if(dlg.open)dlg.close();draw();scrollTo(0,0);if(!S.named)askName()}
 addEventListener('hashchange',()=>{if(cur()!==key||key==='answers')go(cur())});
