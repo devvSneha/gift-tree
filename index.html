@@ -162,9 +162,10 @@ function draw(shut){
 
 /* the opened gift */
 const dlg=$('dlg');
-dlg.addEventListener('close',()=>{dlg.classList.remove('wide');tidy();if(open>=0)$('g'+open).classList.remove('on');open=-1});
-dlg.addEventListener('click',e=>{const r=dlg.getBoundingClientRect();if(e.target===dlg&&e.detail&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dlg.close()});
-const sheet=(name,...k)=>{dlg.setAttribute('aria-label',name);dlg.replaceChildren(...k,el('button',{id:'x',textContent:'×',ariaLabel:'Close',onclick:()=>dlg.close()}));if(!dlg.open){dlg.style.transformOrigin='';dlg.showModal()}dlg.scrollTop=0};
+dlg.addEventListener('cancel',e=>{if(dlg.dataset.lock)e.preventDefault()});
+dlg.addEventListener('close',()=>{delete dlg.dataset.lock;dlg.classList.remove('wide');tidy();if(open>=0)$('g'+open).classList.remove('on');open=-1});
+dlg.addEventListener('click',e=>{if(dlg.dataset.lock)return;const r=dlg.getBoundingClientRect();if(e.target===dlg&&e.detail&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dlg.close()});
+const sheet=(name,...k)=>{delete dlg.dataset.lock;dlg.setAttribute('aria-label',name);dlg.replaceChildren(...k,el('button',{id:'x',textContent:'×',ariaLabel:'Close',onclick:()=>dlg.close()}));if(!dlg.open){dlg.style.transformOrigin='';dlg.showModal()}dlg.scrollTop=0};
 function show(i){
   const q=Q[i],v=S.a[i];open=i;$('g'+i).classList.add('on');
   let cur=S.d[i]??(Array.isArray(v)?[...v]:v),body;dlg.classList.toggle('wide',q.k==='page');
@@ -204,10 +205,14 @@ function submit(){
     el('hr'),el('p',{textContent:`Want ${to} to answer the same ${Q.length} questions? Copy this link and send it to ${to} too.`}),ask,asl);
   party();
   navigator.clipboard.writeText(text()).catch(()=>{h2.textContent='Copy your answers';b.textContent='Copy';b.click()})}
-function askName(){
-  const b=el('button',{className:'btn',textContent:'Submit',disabled:!S.me.trim(),onclick:submit});
-  sheet('Submit',el('h2',{textContent:'🎁 One last thing'}),el('label',{textContent:'Your name'},el('input',{id:'me',maxLength:30,value:S.me,autocomplete:'off',oninput:e=>{S.me=e.target.value;save();draw();b.disabled=!S.me.trim()}})),b)}
-$('send').onclick=()=>S.me.trim()?submit():askName();
+/* the name comes first: nothing on the tree opens until the person says who they are */
+function askName(after){
+  const go=el('button',{className:'btn',textContent:"Let's go 🎄",disabled:!S.me.trim()});
+  const input=el('input',{id:'me',maxLength:30,value:S.me,autocomplete:'off',oninput:e=>{go.disabled=!e.target.value.trim()},onkeydown:e=>{if(e.key==='Enter'&&!go.disabled)go.click()}});
+  go.onclick=()=>{S.me=nice(slug(input.value))||input.value.trim();S.named=true;save();delete dlg.dataset.lock;dlg.close();draw();after?.()};
+  sheet('Your name',el('h2',{textContent:'👋 Welcome! Please enter your good name'}),el('p',{textContent:`${S.them} made this Christmas tree for you.`}),el('label',{textContent:'Your name'},input),go);
+  $('x').remove();dlg.dataset.lock='1';input.focus()}
+$('send').onclick=()=>S.me.trim()?submit():askName(submit);
 $('clear').onclick=()=>sheet('Clear all',el('h2',{textContent:'Clear all answers?'}),el('p',{textContent:'Every gift closes again and you start fresh. This cannot be undone.'}),el('button',{className:'btn',textContent:'Yes, clear all',onclick:()=>{S.a=fresh().a;S.d={};save();dlg.close();draw()}}));
 
 /* confetti, once, when the last answer goes up */
@@ -221,7 +226,7 @@ const cur=()=>location.hash.slice(1);
 function go(h){
   const s=fresh(),m=h.match(/^(?:(.*?)-)?from-(.*)$/),to=m?m[1]||'':h;s.me=to==='friend'||to==='open'?'':nice(to);s.them=m?nice(m[2]):'';
   try{const had=JSON.parse(localStorage.getItem('tree:'+h));if(had&&Array.isArray(had.a))Object.assign(s,norm(had))}catch{}
-  s.them=s.them||OWNER;key=h;S=s;if(dlg.open)dlg.close();draw();scrollTo(0,0)}
+  s.them=s.them||OWNER;key=h;S=s;if(dlg.open)dlg.close();draw();scrollTo(0,0);if(!S.named)askName()}
 addEventListener('hashchange',()=>{if(cur()!==key)go(cur())});
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({key,S,open}));
